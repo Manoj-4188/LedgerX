@@ -8,7 +8,7 @@ Run these commands in PowerShell from this folder.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -25,6 +25,7 @@ Open http://127.0.0.1:8000/docs for interactive API documentation. GET /health r
 - `tests/test_health.py` sends requests through the application and checks the response and missing-route behavior.
 - `requirements.txt` pins the direct dependencies. FastAPI handles routing and validation, Uvicorn serves HTTP, HTTPX supports the test client, and Pytest runs assertions.
 - `.gitignore` excludes local dependencies, secrets, and generated files from version control.
+- `requirements-lock.txt` records every installed dependency version for reproducible setup. Two tests pass in the isolated environment. Starlette emits a dependency deprecation warning with this AnyIO version, which does not fail these checks.
 
 ## Roadmap
 
