@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<p class="eyebrow">FINANCIAL HISTORY</p><h1>Account statement.</h1><p>Amounts below are integer paise. 100 paise equals ₹1.</p>
+<p><a href="/statement/export">Download CSV</a> · <a href="/dashboard">Return to wallet</a></p>
+<section class="card"><div class="table-scroll"><table><tr><th>Transaction</th><th>Type</th><th>Change</th><th>Balance</th><th>Reference</th></tr>
+{% for row in rows %}<tr><td><a href="/transaction/{{row.transaction_id}}">{{row.transaction_id}}</a></td><td>{{row.kind}}</td><td>{{row.change_paise}}</td><td>{{row.balance_paise}}</td><td>{{row.reference}}</td></tr>
+{% else %}<tr><td colspan="5">No posted entries yet.</td></tr>{% endfor %}</table></div>
+<p>{% if offset>0 %}<a href="/statement?offset={{[0,offset-50]|max}}">Previous</a> · {% endif %}{% if rows|length==50 %}<a href="/statement?offset={{offset+50}}">Next</a>{% endif %}</p></section>{% endblock %}

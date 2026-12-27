@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<p class="eyebrow">ADMINISTRATION</p><h1>System overview.</h1>
+<div class="metrics">{% for label,value in overview.items() %}<div class="card"><p>{{label|replace('_',' ')}}</p><h2>{{value}}</h2></div>{% endfor %}</div>
+<section class="card"><h2>Reconciliation</h2><p>{{ "All wallet balances match the ledger." if reconciliation.balanced else "Balance discrepancy detected." }}</p>
+<p>Trial balance · {{ "Balanced" if trial.balanced else "Discrepancy" }} · Debits {{trial.total_debits_paise}} paise · Credits {{trial.total_credits_paise}} paise</p></section>
+<section class="card"><h2>Wallet controls</h2><div class="table-scroll"><table><tr><th>Wallet</th><th>Balance</th><th>Status</th><th>Action</th></tr>
+{% for w in wallets %}<tr><td>{{w.id}}</td><td>₹{{w.balance}}</td><td>{{w.status}}</td><td>
+<form method="post" action="/administration/freeze"><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="wallet_id" value="{{w.id}}">
+<input type="hidden" name="frozen" value="{{'false' if w.status=='frozen' else 'true'}}"><button class="secondary">{{'Unfreeze' if w.status=='frozen' else 'Freeze'}}</button></form></td></tr>{% endfor %}</table></div></section>
+<section class="card"><h2>Transaction monitor</h2><div class="table-scroll"><table><tr><th>Type</th><th>Amount</th><th>Status</th><th>Failure</th></tr>
+{% for t in transactions %}<tr><td>{{t.type}}</td><td>₹{{t.amount}}</td><td>{{t.status}}</td><td>{{t.failure_reason or '—'}}</td></tr>{% endfor %}</table></div>
+<p>Showing the latest 100 transactions. Use the paginated API for audit logs, detailed statements and reversals.</p></section>{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block content %}
+<div class="heading"><div><p class="eyebrow">WALLET OVERVIEW</p><h1>Hello, {{ user.full_name }}.</h1></div>
+<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary">Sign out</button></form></div>
+{% if message %}<p class="notice" role="status">{{ message }}</p>{% endif %}
+<section class="balance"><p>Available simulation balance</p><h2>₹{{ wallet.balance }}</h2><p>{{ wallet.status|upper }} · INR</p>
+<p class="identifier">Wallet ID · {{ wallet.id }}</p></section>
+<div class="columns"><section class="card"><h2>Move simulated money</h2>
+<form method="post" action="/payment"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="key" value="{{ key }}">
+<label>Operation<select name="kind"><option value="deposit">Deposit</option><option value="withdraw">Withdraw</option><option value="transfer">Transfer</option></select></label>
+<label>Amount in INR<input name="amount" inputmode="decimal" placeholder="500.00" required pattern="[0-9]+(\.[0-9]{1,2})?"></label>
+<label>Recipient wallet ID · transfers only<input name="recipient_wallet_id" placeholder="Paste recipient UUID"></label>
+<label>Reference<input name="reference" maxlength="200" placeholder="What is this for?"></label><button>Submit transaction</button></form></section>
+<section class="card"><h2>Built for consistency</h2><p>Every successful operation posts balanced debit and credit entries. Failed operations leave your balance unchanged.</p>
+<p>Keep a transaction's request key when retrying through the API. LedgerX returns the recorded result.</p><a href="/statement">View your statement and export CSV →</a></section></div>
+<section class="card"><h2>Recent activity</h2><div class="table-scroll"><table><thead><tr><th>Type</th><th>Amount</th><th>Status</th><th>Reference</th><th>Created</th></tr></thead><tbody>
+{% for t in transactions %}<tr><td>{{t.type}}</td><td>₹{{t.amount}}</td><td><span class="tag">{{t.status}}</span></td><td>{{t.reference}}</td><td>{{t.created_at[:19]}}</td></tr>
+{% else %}<tr><td colspan="5">No transactions yet. Make a simulated deposit to get started.</td></tr>{% endfor %}
+</tbody></table></div></section>{% endblock %}

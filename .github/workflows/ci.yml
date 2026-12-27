@@ -1,0 +1,37 @@
+name: LedgerX verification
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: ledgerx
+          POSTGRES_PASSWORD: test-password
+          POSTGRES_DB: ledgerx_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ledgerx -d ledgerx_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DATABASE_URL: postgresql+psycopg2://ledgerx:test-password@localhost:5432/ledgerx_test
+      JWT_SECRET: ci-only-secret-with-more-than-thirty-two-characters
+      REDIS_TEST_URL: redis://localhost:6379/1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-lock.txt
+      - run: ruff check .
+      - run: alembic upgrade head
+      - run: pytest --cov=app --cov-report=term-missing --cov-report=xml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage.xml
+      - run: docker build -t ledgerx-ci .

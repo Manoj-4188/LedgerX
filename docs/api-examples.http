@@ -1,0 +1,23 @@
+### Register
+POST http://127.0.0.1:8017/api/v1/auth/register
+Content-Type: application/json
+
+{"full_name":"Demo User","email":"demo@example.test","password":"choose-a-long-demo-password"}
+
+### Login and copy access_token into the bearer placeholder below
+POST http://127.0.0.1:8017/api/v1/auth/login
+Content-Type: application/json
+
+{"email":"demo@example.test","password":"choose-a-long-demo-password"}
+
+### Retrieve the wallet
+GET http://127.0.0.1:8017/api/v1/wallets/me
+Authorization: Bearer REPLACE_WITH_ACCESS_TOKEN
+
+### Simulated deposit. Reuse this key only for a retry of this exact request.
+POST http://127.0.0.1:8017/api/v1/transactions/deposit
+Authorization: Bearer REPLACE_WITH_ACCESS_TOKEN
+Idempotency-Key: demo-deposit-001
+Content-Type: application/json
+
+{"amount":"1000.00","reference":"First simulated deposit"}

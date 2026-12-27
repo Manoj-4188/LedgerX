@@ -1,0 +1,11 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.9",
+  "requests": 50,
+  "workers": 4,
+  "elapsed_seconds": 2.43775739998091,
+  "requests_per_second": 20.51065458785667,
+  "median_ms": 129.5856000506319,
+  "p95_ms": 424.24269998446107,
+  "error_rate": 0.0
+}

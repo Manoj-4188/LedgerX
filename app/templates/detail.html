@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}
+<p class="eyebrow">TRANSACTION RECORD</p><h1>Transaction details.</h1><section class="card"><dl>
+{% for label,value in transaction.items() %}<dt><strong>{{label|replace('_',' ')}}</strong></dt><dd>{{value if value is not none else '—'}}</dd>{% endfor %}
+</dl></section><a href="/statement">Back to statement</a>{% endblock %}

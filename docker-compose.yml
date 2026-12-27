@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: ledgerx
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ledgerx
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledgerx -d ledgerx"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  migrate:
+    build: .
+    command: ["alembic", "upgrade", "head"]
+    environment: &appenv
+      DATABASE_URL: postgresql+psycopg2://ledgerx:${POSTGRES_PASSWORD}@db:5432/ledgerx
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      REDIS_URL: redis://redis:6379/0
+      SECURE_COOKIES: ${SECURE_COOKIES:-false}
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment: *appenv
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+volumes:
+  pgdata:
