@@ -1,3 +1,4 @@
+name: ledgerx
 services:
   db:
     image: postgres:18
@@ -33,7 +34,7 @@ services:
         condition: service_healthy
   api:
     build: .
-    ports: ["127.0.0.1:8000:8000"]
+    ports: ["127.0.0.1:18017:8000"]
     environment: *appenv
     depends_on:
       migrate:
